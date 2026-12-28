@@ -7,7 +7,16 @@
   const skies = sky(); plates(); crave(); seat();
   if (!root.classList.contains('motion')) return;
   ScrollTrigger.config({ ignoreMobileResize: true });
-  const scrub = (trigger, extra) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger, start: 'top top', end: 'bottom bottom', scrub: 0.45, invalidateOnRefresh: true, ...extra } });
+  // A mouse wheel moves in steps. Here each step pushes the page and it glides to rest, so every scene moves in one line. Touch keeps its own.
+  const wheel = matchMedia('(hover:hover) and (pointer:fine)').matches, lag = wheel ? 0.18 : 0.4;
+  if (wheel) {
+    let goal = 0, at = 0, on = false; const top = () => document.documentElement.scrollHeight - innerHeight;
+    addEventListener('wheel', e => { if (e.ctrlKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); gsap.killTweensOf(window);
+      if (!on) { goal = at = scrollY; on = true; } goal = gsap.utils.clamp(0, top(), goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1)); }, { passive: false });
+    // Anything else that moves the page (keys, scrollbar, a link) wins.
+    gsap.ticker.add((t, dt) => { if (!on) return; if (Math.abs(scrollY - at) > 3) { on = false; return; } at += (goal - at) * (1 - Math.exp(-dt / 120)); if (Math.abs(goal - at) < 0.5) { at = goal; on = false; } scrollTo({ top: at, behavior: 'instant' }); }, false, true);
+  }
+  const scrub = (trigger, extra) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger, start: 'top top', end: 'bottom bottom', scrub: lag, invalidateOnRefresh: true, ...extra } });
 
   // The scroll has weight: its speed bends the camera, and what floats lags behind.
   const drift = $$('.crave li').map((e, i) => [e, 26 + i * 37 % 60]); let push = 0, eased = 0;
@@ -30,9 +39,9 @@
 
   // 2. One evening on one phone. The clock is the scrollbar.
   if (eve) {
-    const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve);
-    const mins = beats.map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { m: mins[0] }, stops = [0, 1, 2, 4.3], meal = skies.supper;
-    const show = () => { const m = Math.round(now.m); clock.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+    const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve), late = $('.now', eve);
+    const mins = beats.map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { m: mins[0] }, stops = [0, 1, 2, 5.1], meal = skies.supper;
+    const show = () => { const m = Math.round(now.m); clock.textContent = late.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
     gsap.set(shots.slice(1), { yPercent: 101 }); gsap.set(beats.slice(1), { opacity: 0, y: 60 });
     const tl = scrub(eve);
     beats.forEach((b, i) => {
@@ -41,27 +50,28 @@
       tl.to(beats[i - 1], { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, dine ? 2.4 : t)
         .to(shots[i - 1], { scale: 0.92, opacity: 0.45, duration: 0.45, ease: 'power1.inOut' }, t)
         .to(shots[i], { yPercent: 0, duration: 0.45, ease: 'power2.inOut' }, t)
-        .to(now, { m: mins[i], duration: dine ? 1.2 : 0.5, onUpdate: show }, dine ? 2.75 : t)
+        .to(now, { m: mins[i], duration: dine ? 2 : 0.5, onUpdate: show }, dine ? 2.75 : t)
         .to(b, { opacity: 1, y: 0, duration: 0.22, ease: 'power1.out' }, t + 0.24);
     });
     // Dinner: the phone goes back in the pocket, the table fills the screen, and the plates empty as the clock runs.
-    tl.to('.evening .tilt', { y: () => innerHeight * 1.05, duration: 0.4, ease: 'power2.in' }, 2.4).to('.supper', { autoAlpha: 1, duration: 0.3 }, 2.5).to('.evening .cred', { autoAlpha: 0, duration: 0.2 }, 2.45).to('.evening .cred', { autoAlpha: 1, duration: 0.2 }, 3.95).fromTo('.cloth', { scale: 1.18 }, { scale: 1, duration: 1.5, ease: 'power1.out' }, 2.5)
-      .fromTo('.say2', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 2.7).fromTo(meal || {}, { eat: 0 }, { eat: 1, duration: 1.15 }, 2.75)
-      .to('.say2', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 3.62).to('.supper', { autoAlpha: 0, duration: 0.25 }, 3.8).to('.evening .tilt', { y: 0, duration: 0.45, ease: 'power2.out' }, 3.8);
+    tl.to('.evening .tilt', { y: () => innerHeight * 1.05, duration: 0.4, ease: 'power2.in' }, 2.4).to('.supper', { autoAlpha: 1, duration: 0.3 }, 2.5).to('.evening .cred', { autoAlpha: 0, duration: 0.2 }, 2.45).to('.evening .cred', { autoAlpha: 1, duration: 0.2 }, 4.75)
+      .fromTo(clock, { '--a': 1 }, { '--a': 0, duration: 0.25 }, 2.45).fromTo(clock, { '--a': 0 }, { '--a': 1, duration: 0.25, immediateRender: false }, 4.65).fromTo('.say2', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 2.7).fromTo(meal || {}, { eat: 0 }, { eat: 1, duration: 2.05 }, 2.55)
+      .to('.say2', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 4.42).to('.supper', { autoAlpha: 0, duration: 0.25 }, 4.6).to('.evening .tilt', { y: 0, duration: 0.45, ease: 'power2.out' }, 4.6);
     tl.to({}, { duration: 0.6 });
     const all = tl.duration();
     tl.fromTo('.evening .tilt', { rotationY: -16, rotationX: 5 }, { rotationY: 14, rotationX: -3, duration: all }, 0);
+    tl.fromTo('.evening .scr', { '--g': 0 }, { '--g': 1, duration: all }, 0);
     if (skies.hero) tl.fromTo(skies.hero, { eve: 0 }, { eve: 1, duration: all }, 0);
     // The visitor can also drive the evening: the four times, or a tap on the phone for the next moment.
     const times = $$('.times button', eve), jump = i => gsap.to(window, { duration: 1.1, ease: 'power2.inOut', scrollTo: { y: eve.getBoundingClientRect().top + scrollY + (eve.offsetHeight - innerHeight) * stops[i] / tl.duration(), autoKill: true } });
-    const at = () => { const t = tl.time(); return t < 0.5 ? 0 : t < 1.5 ? 1 : t < 3.6 ? 2 : 3; };
+    const at = () => { const t = tl.time(); return t < 0.5 ? 0 : t < 1.5 ? 1 : t < 4.4 ? 2 : 3; };
     const mark = () => { times.forEach((b, i) => b.setAttribute('aria-current', i === at())); if (!meal) return; const o = +gsap.getProperty('.supper', 'opacity'); if (tl.time() > 0.02) meal.load(); meal.show(o > 0.001); skies.hero.rest = o > 0.999; }; // the city rests while the table covers it
     tl.eventCallback('onUpdate', mark); mark(); times.forEach((b, i) => b.addEventListener('click', () => jump(i)));
     $('.device', eve).addEventListener('click', () => { gsap.fromTo('.evening .lean', { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1,.5)' }); jump(Math.min(beats.length - 1, at() + 1)); });
     // Every phone leans towards the pointer, the opening's and the evening's alike.
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      const rx = gsap.quickTo('.lean', 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo('.lean', 'rotationY', { duration: 0.6, ease: 'power3' }), pan = gsap.quickTo(skies.hero, 'px', { duration: 1.2, ease: 'power3' }), tip = gsap.quickTo(skies.hero, 'py', { duration: 1.2, ease: 'power3' });
-      addEventListener('pointermove', e => { rx((0.5 - e.clientY / innerHeight) * 10); ry((e.clientX / innerWidth - 0.5) * 16); pan((0.5 - e.clientX / innerWidth) * 2); tip((0.5 - e.clientY / innerHeight) * 2); });
+      const rx = gsap.quickTo('.lean', 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo('.lean', 'rotationY', { duration: 0.6, ease: 'power3' }), gleam = gsap.quickTo('.glare', 'xPercent', { duration: 0.9, ease: 'power3' }), pan = gsap.quickTo(skies.hero, 'px', { duration: 1.2, ease: 'power3' }), tip = gsap.quickTo(skies.hero, 'py', { duration: 1.2, ease: 'power3' });
+      addEventListener('pointermove', e => { rx((0.5 - e.clientY / innerHeight) * 10); ry((e.clientX / innerWidth - 0.5) * 16); gleam((0.5 - e.clientX / innerWidth) * 46); pan((0.5 - e.clientX / innerWidth) * 2); tip((0.5 - e.clientY / innerHeight) * 2); });
       document.addEventListener('pointerleave', () => { rx(0); ry(0); pan(0); tip(0); });
     }
   }
@@ -158,8 +168,8 @@
     const out = { city: c, hero: h && c, last: l && c }, cloth = $('.cloth'); if (l && h) { c.watch(l); c.watch(v); }
     if (h && !calm) hold(c, [$('.hero .stage'), $('.evening .stage')]); // the dinner needs a few seconds to prepare, so it starts once the city stands
     if (h && !calm) { const early = setInterval(() => { if (!c.ready) return; clearInterval(early); setTimeout(() => out.supper?.load(), 800); }, 300); }
-    if (cloth && window.Supper) { const m = window.supper = out.supper = Supper(cloth, { calm }); if (calm) new IntersectionObserver((es, o) => es.some(e => e.isIntersecting) && (o.disconnect(), m.load()), { rootMargin: '60%' }).observe(cloth);
-      else for (const n of ['pointermove', 'pointerdown', 'touchmove']) addEventListener(n, e => { m.px = ((e.touches ? e.touches[0] : e).clientX / innerWidth - (innerWidth > 860 ? 0.65 : 0.5)) * 2.6; }, { passive: true }); }
+    if (cloth && window.Supper) { const m = window.supper = out.supper = Supper(cloth, { calm, base: base.replace(/[^/]*$/, '') }); if (calm) new IntersectionObserver((es, o) => es.some(e => e.isIntersecting) && (o.disconnect(), m.load()), { rootMargin: '60%' }).observe(cloth);
+      else for (const n of ['pointermove', 'pointerdown', 'touchmove']) addEventListener(n, e => { const q = e.touches ? e.touches[0] : e; m.px = (0.5 - q.clientX / innerWidth) * 2; m.py = (0.5 - q.clientY / innerHeight) * 2; }, { passive: true }); }
     if (h) {
       const hours = $$('.hours button'), count = $('.count'), min = t => t.slice(0, 2) * 60 + +t.slice(3);
       const pick = i => { c.pick = c.places[i]; pins.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (calm) c.draw(performance.now()); };
