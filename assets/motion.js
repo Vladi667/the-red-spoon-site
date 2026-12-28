@@ -12,12 +12,11 @@
   // 1. The camera dives into the chosen restaurant's light until its red fills the room, and the app rises out of it.
   const hero = $('.hero'), eve = $('.evening');
   if (hero) {
-    const c = skies.hero, dive = { p: 0 }, stage = $('.stage', hero), words = SplitText.create('.hero h1', { type: 'words' });
+    const c = skies.hero, stage = $('.stage', hero), words = SplitText.create('.hero h1', { type: 'words' });
     gsap.timeline({ defaults: { ease: 'expo.out' } }).from(words.words, { yPercent: 45, opacity: 0, duration: 1.1, stagger: 0.07 }, 0.1).from('.hero .in:not(h1)', { opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power2.out' }, 0.45)
-      .from(c, { zoom: 2.6, duration: 2.6, ease: 'power3.out' }, 0);
-    const fly = () => { const p = dive.p, v = c.view, to = c.pick, e = 1 - (1 - p) ** 3; if (!p) { c.x = c.y = 0; c.fx = c.fy = null; c.zoom = 1; c.fill = 0; return; } gsap.killTweensOf(c); c.zoom = Math.exp(p * Math.log(26)); c.x = to.x * e; c.y = to.y * e; c.fx = v.fx + (0.5 - v.fx) * e; c.fy = v.fy + (0.5 - v.fy) * e; c.fill = Math.max(0, (p - 0.55) / 0.45) ** 3; };
+      .from(c, { open: 0, duration: 3.6, ease: 'power3.out' }, 0);
     scrub(hero).to('.hero .txt, .hero .note, .hero .shade', { opacity: 0, duration: 0.2, ease: 'power1.in' }, 0).to('.hero .txt', { y: -70, duration: 0.2, ease: 'power1.in' }, 0).to('.pins', { autoAlpha: 0, duration: 0.08 }, 0)
-      .to(dive, { p: 1, duration: 0.7, ease: 'power1.inOut', onUpdate: fly }, 0.02).to('.hero .flood', { opacity: 1, duration: 0.04 }, 0.7)
+      .to(c, { dive: 1, duration: 0.7, ease: 'none' }, 0.02).to('.hero .flood', { opacity: 1, duration: 0.04 }, 0.7)
       .fromTo('.hd .tilt', { y: () => stage.clientHeight, rotationY: 14, rotationX: 24, scale: 0.8 }, { y: 0, rotationY: -16, rotationX: 5, scale: 1, duration: 0.42, ease: 'power3.out' }, 0.5).to({}, { duration: 0.08 }, 0.92);
     // Same phone, same place: the evening takes over at the exact pixel where the opening ends.
     const swap = () => eve.classList.toggle('on', eve.getBoundingClientRect().top <= 0.5); addEventListener('scroll', swap, { passive: true }); addEventListener('resize', swap); swap();
@@ -77,7 +76,7 @@
   // 5. Screens stand up from the table as they arrive.
   $$('.rise').forEach(e => gsap.fromTo(e, { rotationX: 34, scale: 0.86, transformPerspective: 1300, transformOrigin: '50% 100%' }, { rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: e, start: 'top 98%', end: 'top 38%', scrub: 0.4 } }));
   // 6. Last look: the camera pulls back until the whole city is lit.
-  if (skies.last) gsap.fromTo(skies.last, { zoom: 5 }, { zoom: 1, ease: 'none', scrollTrigger: { trigger: '.last', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
+  if (skies.last) gsap.fromTo(skies.last, { pull: 1 }, { pull: 0, immediateRender: false, ease: 'none', scrollTrigger: { trigger: '.last', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
 
   // Toss a craving onto the plate: thrown with the hand's speed, it is served where it would have landed.
   function crave() {
@@ -129,17 +128,20 @@
 
   // The city: choose a time and the restaurants with a table then stay lit. Choose a light and the scroll will dive into it.
   function sky() {
-    const out = {}, h = $('.hero .sky'), l = $('.last .sky');
+    const h = $('.hero .sky'), l = $('.last .sky'), base = $('script[src$="motion.js"]').src, pins = $$('.pins button'); if (!window.City || !(h || l)) return {};
+    const SPOTS = [[46.2038, 6.1661], [46.1826, 6.1399], [46.2114, 6.1473], [46.1982, 6.1386], [46.2015, 6.1474], [46.2018, 6.1534], [46.2032, 6.1497], [46.1816, 6.144], [46.2244, 6.1425], [46.1967, 6.1417], [46.1999, 6.1456], [46.2265, 6.1398]];
+    const c = City(h || l, { calm, base, places: pins.length ? pins.map(b => ({ lng: +b.dataset.lng, lat: +b.dataset.lat })) : SPOTS.map(([lat, lng]) => ({ lat, lng })),
+      view: (W, H, a) => a.host === l ? { still: 1, x: 150, y: -100, h: 60, d: W > H ? 3300 : 4300, az: -30, el: 7.5, fov: W > H ? 42 : 50, sy: W > H ? 0.27 : 0.2, sway: 7 } : W > 860 ? { x: -100, y: 100, h: 60, d: 4050, az: -11, el: 10.5, fov: 38, sx: 0.14, sy: 0 } : { x: -120, y: 60, h: 0, d: 7700, az: -15, el: 16.5, fov: 38, sx: 0.025, sy: 0.32 + Math.max(0, 830 - H) * 0.00092 },
+      onDraw: a => { if (a.host === h) pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; b.classList.toggle('left', x > innerWidth - 190); b.classList.toggle('right', x < 190); }); } });
+    window.city = c; if (!calm) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { c.px = e.clientX / innerWidth * 2 - 1; c.py = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+    const out = { hero: h && c, last: l && c }; if (l && h) c.watch(l);
     if (h) {
-      const pins = $$('.pins button'), hours = $$('.hours button'), count = $('.count'), min = t => t.slice(0, 2) * 60 + +t.slice(3);
-      const c = out.hero = City(h, { calm, places: pins.map(b => ({ lng: +b.dataset.lng, lat: +b.dataset.lat })), view: (W, H) => W > 860 ? { fx: 0.68, fy: 0.55, k: Math.max(H / 0.047, W / 0.075) } : { fx: 0.52, fy: 0.75, k: Math.min(H * 0.42 / 0.034, W / 0.03) },
-        onDraw: a => pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; b.classList.toggle('left', x > innerWidth - 190); b.classList.toggle('right', x < 190); }) });
+      const hours = $$('.hours button'), count = $('.count'), min = t => t.slice(0, 2) * 60 + +t.slice(3);
       const pick = i => { c.pick = c.places[i]; pins.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (calm) c.draw(performance.now()); };
-      const at = t => { let n = 0; hours.forEach(b => b.setAttribute('aria-pressed', b.textContent === t)); pins.forEach((b, i) => { const s = b.dataset.s.split(' ').find(x => min(x) >= min(t) && min(x) < min(t) + 30); c.places[i].on = s ? 1 : 0; b.disabled = !s; $('i', b).textContent = s || ''; if (s) n++; });
+      const at = t => { let n = 0; c.hour = { '18:30': 0, '19:00': 0.4, '19:30': 0.72, '20:00': 0.88 }[t] ?? 1; hours.forEach(b => b.setAttribute('aria-pressed', b.textContent === t)); pins.forEach((b, i) => { const s = b.dataset.s.split(' ').find(x => min(x) >= min(t) && min(x) < min(t) + 30); c.places[i].on = s ? 1 : 0; b.disabled = !s; $('i', b).textContent = s || ''; if (s) n++; });
         count.textContent = count.dataset.t.replace('#', n).replace('%', t); if (!c.pick || !c.pick.on) pick(c.places[1].on ? 1 : c.places.findIndex(p => p.on)); if (calm) c.draw(performance.now()); };
       hours.forEach(b => b.addEventListener('click', () => at(b.textContent))); pins.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && pick(i)); }); at('19:30');
     }
-    if (l) out.last = City(l, { calm, places: [[6.1661, 46.2038], [6.1399, 46.1826], [6.1473, 46.2114], [6.1386, 46.1982], [6.1474, 46.2015], [6.1534, 46.2018], [6.144, 46.1816], [6.1425, 46.2244], [6.1417, 46.1967], [6.1398, 46.2265]].map(([lng, lat]) => ({ lng, lat })), view: (W, H) => ({ fx: 0.5, fy: 0.5, k: Math.max(H / 0.05, W / 0.075) }) });
     return out;
   }
 

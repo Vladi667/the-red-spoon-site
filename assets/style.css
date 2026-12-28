@@ -38,10 +38,10 @@ a{color:inherit;text-underline-offset:.2em}
 .fine{color:var(--muted);font-size:.875rem;letter-spacing:.005em}
 
 /* 1. Hero: the city */
-.sky{position:absolute;inset:0;width:100%;height:100%}
+.sky{position:absolute;inset:0;overflow:hidden}.sky img,.sky canvas,.sky picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sky canvas{opacity:0;transition:opacity 1.2s}.sky canvas.on{opacity:1}
 .hero{position:relative;color:#fff;background:var(--ink)}
 .hero .stage{position:relative;overflow:clip;min-height:calc(100svh - var(--bar));padding:clamp(40px,11svh,120px) var(--pad) 60px max(var(--pad),calc(50vw - 660px))}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,16,.93) 12%,rgba(23,19,16,.6) 42%,rgba(23,19,16,0) 64%)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,11,14,.86) 6%,rgba(12,11,14,.56) 32%,rgba(12,11,14,0) 56%)}
 .txt{position:relative;z-index:2;max-width:min(46vw,660px)}
 .hero h1{font-size:clamp(3rem,min(7.4vw,15svh),8rem)}
 .hero .lead{color:#E9E0D8;max-width:30ch;margin-top:clamp(16px,2.6svh,28px)}
@@ -57,7 +57,7 @@ a{color:inherit;text-underline-offset:.2em}
 .pins span{position:absolute;left:50%;bottom:44px;translate:-50% 8px;width:max-content;background:#fff;color:var(--ink);border-radius:16px;padding:10px 16px 11px;font-size:.9375rem;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transition:opacity .2s,translate .45s var(--spring);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .pins strong{display:block;font:400 1.3rem/1.15 var(--serif);letter-spacing:-.015em}.pins i{font-style:normal;color:var(--red);font-weight:700}
 .pins button[aria-pressed=true] span{opacity:1;translate:-50% 0}.pins .left span{left:auto;right:0;translate:0 0!important}.pins .right span{left:0;translate:0 0!important}
-.hero .note{position:absolute;right:var(--pad);bottom:16px;color:#C9BFB7;z-index:1}
+.hero .note a,.last .fine a{color:inherit}.hero .note{text-shadow:0 1px 6px #000,0 0 2px #000;position:absolute;right:var(--pad);bottom:16px;color:#C9BFB7;z-index:1}
 
 /* 2. The evening */
 .evening{position:relative;background:var(--red);color:#fff;text-align:center}
@@ -145,7 +145,7 @@ body:has(.rhero) .sub{color:var(--ink)}body:has(.doc) .sub{color:var(--ink)}body
 
 /* 5. Last look over the city */
 .last{position:relative;min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:100px var(--pad) 90px;background:var(--ink);color:#fff;overflow:clip}
-.last .sky{opacity:.62}.last>:not(.sky){position:relative}
+.last .sky{z-index:0;isolation:isolate;background:url(/the-red-spoon-site/assets/city/still.jpg) 70% 50%/cover}.last .sky:after{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(60% 34% at 50% 58%,rgba(10,10,16,.62),rgba(10,10,16,0)),linear-gradient(rgba(10,10,16,0) 80%,rgba(10,10,16,.75))}.last .soon,.last .fine,.last .lead,.last a:not(.btn){text-shadow:0 1px 8px rgba(8,8,14,.9)}.last>:not(.sky){position:relative}
 .last h2{font-size:clamp(4.6rem,20vw,19rem);letter-spacing:-.06em;line-height:.9}
 .last .lead{color:#E9E0D8;margin-top:28px;max-width:46ch}.last .fine{position:absolute!important;bottom:20px;inset-inline:var(--pad);color:#C9BFB7}
 
