@@ -73,13 +73,14 @@ a{color:inherit;text-underline-offset:.2em}
 /* 2b. Toss a craving */
 button{font:inherit;color:inherit}
 .times{display:none}
-.crave{position:relative;background:var(--red);color:#fff;text-align:center;padding:clamp(72px,10svh,120px) var(--pad) 36px;overflow:clip;user-select:none;-webkit-user-select:none}
+.crave{position:relative;background:var(--red) url(/the-red-spoon-site/assets/table/cloth.webp) center/cover;color:#fff;text-align:center;padding:clamp(72px,10svh,120px) var(--pad) 36px;overflow:clip;user-select:none;-webkit-user-select:none}
 .crave ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:36px 0}
 .crave button{background:#fff;color:var(--ink);border:0;border-radius:99px;padding:.62em 1.15em;font-family:var(--serif);font-size:clamp(1.0625rem,2vw,1.75rem);letter-spacing:-.015em;white-space:nowrap;cursor:grab;box-shadow:0 10px 24px -8px rgba(60,0,10,.5)}
 .crave button:active{cursor:grabbing}.crave button:focus-visible{outline-color:#fff}.crave button[aria-pressed=true]{background:var(--ink);color:#fff}
 .dish{position:relative;width:min(74vw,54svh,520px);min-width:250px;aspect-ratio:1;margin:auto;display:grid;place-items:center;color:var(--ink)}
 .rim{position:absolute;inset:0;background:url(/the-red-spoon-site/assets/table/dish.webp) center/100% no-repeat;will-change:transform}
 .dish::before{content:"";position:absolute;inset:-6% -10% -18%;background:radial-gradient(closest-side,rgba(50,0,8,.62) 62%,rgba(50,0,8,.36) 78%,rgba(50,0,8,.10) 92%,transparent)}
+.nap{display:none}@media(min-width:1180px) and (min-height:640px){.motion .nap{display:block;position:absolute;height:min(62svh,598px);aspect-ratio:560/1000;right:calc(50% + min(27svh,260px) - 6px);top:50%;transform:translateY(-50%) rotate(-2deg);background:url(/the-red-spoon-site/assets/table/napkin.webp) center/100% no-repeat}}
 .in0,.in1{position:relative;max-width:66%}.in0{font-family:var(--serif);font-size:1.35rem;line-height:1.2;color:var(--muted)}
 .in1 span,.in1 strong{display:block}.in1 strong{font:400 clamp(1.7rem,3.1vw,2.9rem)/1.02 var(--serif);letter-spacing:-.03em;margin:.22em 0 .32em}.in1 .w{color:var(--red);font-weight:700}.in1 .d{color:var(--muted);font-size:.9375rem;line-height:1.35}
 [hidden]{display:none!important}
@@ -102,9 +103,14 @@ button{font:inherit;color:inherit}
 .play{padding-block:clamp(90px,11vw,170px);text-align:center;overflow:clip;background:var(--paper)}
 .play h2{max-width:14ch;margin-inline:auto}
 .play .lead{max-width:44ch;margin:24px auto 0}
-.pile{position:relative;width:min(76vw,400px);height:250px;margin:20px auto;cursor:pointer}
+.spread{--u:min(25vw,340px);position:relative;height:calc(var(--u)*.86);margin:20px auto 26px;max-width:1240px}
+.pile{position:absolute;left:calc(50% - var(--u)/2);bottom:0;width:var(--u);height:calc(var(--u)*.7);cursor:pointer;z-index:1}
+.treat{position:absolute;background:center/100% 100% no-repeat;opacity:0;transform:translateY(-54px) scale(.97);transform-origin:50% 90%;transition:opacity .22s,transform .7s var(--spring);pointer-events:none}.treat.got{opacity:1;transform:none}
+.slice{width:calc(var(--u)*1.194);aspect-ratio:1200/620;right:calc(50% + var(--u)*.5);bottom:calc(var(--u)*-.07);background-image:url(/the-red-spoon-site/assets/table/slice.webp)}
+.spritz{width:calc(var(--u)*.663);aspect-ratio:700/640;left:calc(50% + var(--u)*.52);bottom:calc(var(--u)*-.02);background-image:url(/the-red-spoon-site/assets/table/spritz.webp)}
+.card{width:calc(var(--u)*.7);aspect-ratio:760/480;left:calc(50% + var(--u)*1.06);bottom:calc(var(--u)*-.03);background-image:url(/the-red-spoon-site/assets/table/card.webp)}
 .pile::before{content:"";position:absolute;inset:auto 14% -4px;height:26px;border-radius:50%;background:rgba(60,30,15,.34);filter:blur(9px)}
-.pile i{position:absolute;left:0;right:0;bottom:calc(var(--i)*14px);aspect-ratio:1000/292;background:url(/the-red-spoon-site/assets/table/plate.webp) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(60,30,15,.55) 40%,rgba(60,30,15,.2) 75%,transparent) 50% 100%/86% 62% no-repeat;will-change:transform}
+.pile i{position:absolute;left:0;right:0;bottom:calc(var(--i)*var(--u)*.035);aspect-ratio:1000/292;background:url(/the-red-spoon-site/assets/table/plate.webp) center/100% 100% no-repeat,radial-gradient(closest-side,rgba(60,30,15,.55) 40%,rgba(60,30,15,.2) 75%,transparent) 50% 100%/86% 62% no-repeat;will-change:transform}
 .meter{position:relative;margin:26px auto 0;max-width:560px;height:52px}
 .meter::before,.meter .full{content:"";position:absolute;left:26px;right:26px;top:23px;height:6px;border-radius:9px;background:#DDD3C9}.meter .full{background:var(--red);transform-origin:0 50%}
 .meter input{position:absolute;inset:0;width:100%;height:52px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:grab;touch-action:pan-y}
@@ -238,3 +244,13 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 @media(max-width:860px){.motion .cloth::after{background:linear-gradient(rgba(9,4,2,.70),rgba(9,4,2,.35) 30%,transparent 42%)}.motion .say2 p{max-width:none;text-wrap:balance}.motion .say2 .now{margin-top:8px;font-size:1.7rem}}
 .glare{display:none}.motion .glare{display:block}
 .motion .evening .tilt,.motion .scr img{will-change:transform}
+
+/* The restaurant's section stands on its own counter, the room behind it at night */
+.tour:not(.white) .stage{background:linear-gradient(rgba(12,6,3,.86),rgba(12,6,3,.62) 24%,rgba(12,6,3,.12) 55%,rgba(12,6,3,.5)),url(/the-red-spoon-site/assets/table/counter.webp) 50% 100%/cover}
+.tour:not(.white) .cap p{color:#EFE6DC;text-shadow:0 1px 10px rgba(8,4,2,.9)}.tour:not(.white) h2{text-shadow:0 2px 24px rgba(8,4,2,.7)}
+.tour:not(.white) .screen{border-color:#070606;box-shadow:inset 0 0 0 1px #1d1c1b,0 0 0 1px #171615,0 0 0 3px #7a746d,0 0 0 4px #B9B3AB,0 0 0 4.7px #3A3734,0 34px 40px -14px rgba(0,0,0,.85),0 90px 120px -30px rgba(0,0,0,.8)}
+@media(max-aspect-ratio:1/1){.tour:not(.white) .stage{background-image:linear-gradient(rgba(12,6,3,.30),rgba(12,6,3,.42) 30%,rgba(12,6,3,.05) 62%,rgba(12,6,3,.3)),url(/the-red-spoon-site/assets/table/counter-phone.webp);background-position:62% 100%}}
+@media(max-width:860px){.spread{--u:min(39vw,250px);height:calc(var(--u)*1.42);margin-inline:calc(-.6*var(--pad))}.pile{bottom:calc(var(--u)*.62)}.slice{right:auto;left:0}.spritz{left:auto;right:calc(var(--u)*.62)}.card{left:auto;right:calc(var(--u)*-.04);width:calc(var(--u)*.66)}}
+@media(prefers-reduced-motion:reduce){.treat{transform:none;transition:opacity .15s}}
+/* These pictures wait until the opening has loaded */
+.motion:not(.warm) :is(.crave,.nap,.treat,.tour:not(.white) .stage){background-image:none!important}

@@ -6,6 +6,7 @@
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Draggable, InertiaPlugin);
   const skies = sky(); plates(); crave(); seat();
   if (!root.classList.contains('motion')) return;
+  const warm = () => setTimeout(() => root.classList.add('warm'), 400); document.readyState === 'complete' || scrollY > innerHeight ? warm() : addEventListener('load', warm);
   ScrollTrigger.config({ ignoreMobileResize: true });
   // A mouse wheel moves in steps. Here each step pushes the page and it glides to rest, so every scene moves in one line. Touch keeps its own.
   const wheel = matchMedia('(hover:hover) and (pointer:fine)').matches, lag = wheel ? 0.18 : 0.4;
@@ -183,11 +184,12 @@
   // A plate per meal: how many until the restaurant treats you?
   function plates() {
     const box = $('.play'); if (!box) return;
-    const input = $('input', box), num = $('.num', box), fill = $('.full', box), pile = $$('.pile i', box), say = $('.say', box), gifts = $$('.gifts li', box), max = +input.max;
+    const input = $('input', box), num = $('.num', box), fill = $('.full', box), pile = $$('.pile i', box), say = $('.say', box), gifts = $$('.gifts li', box), treats = $$('.treat', box), max = +input.max;
     const state = { v: +input.value }, words = say.dataset;
     const draw = () => { const n = Math.round(state.v), pts = Math.round(50 + state.v * 70);
-      fill.style.transform = `scaleX(${state.v / max})`; pile.forEach((p, i) => { const f = Math.max(0, Math.min(1, state.v - i)); p.style.opacity = Math.min(1, f * 2.5); p.style.transform = `translate(${(i % 3 - 1) * 5}px,${-(1 - f) * 170}px) rotate(${(1 - f) * (i % 2 ? 14 : -14)}deg)`; }); num.textContent = pts;
+      fill.style.transform = `scaleX(${state.v / max})`; pile.forEach((p, i) => { const f = Math.max(0, Math.min(1, state.v - i)); p.style.opacity = Math.min(1, f * 2.5); p.style.transform = `translate(${(i % 3 - 1) * 5}px,${-(1 - f) * 150}px) rotate(${(1 - f) * (i % 2 ? 14 : -14)}deg)`; }); num.textContent = pts;
       say.textContent = (n === 0 ? words.zero : n === 1 ? words.one : words.many).replace('#', n);
+      treats.forEach(t => t.classList.toggle('got', 50 + n * 70 >= +t.dataset.p)); // the reward itself lands on the table
       gifts.forEach(g => { const had = g.classList.contains('got'), has = 50 + n * 70 >= +g.dataset.p; g.classList.toggle('got', has); if (has && !had && !calm) gsap.fromTo(g, { scale: 1.3 }, { scale: 1, duration: 0.9, ease: 'elastic.out(1,.45)', overwrite: true }); }); input.setAttribute('aria-valuetext', `${say.textContent} ${50 + n * 70} ${words.unit}`); };
     const go = (v, d = 0.5) => { v = Math.max(0, Math.min(max, v)); if (calm) { state.v = v; input.value = v; return draw(); } gsap.to(state, { v, duration: d, ease: 'power3.out', overwrite: true, onUpdate() { input.value = state.v; draw(); } }); };
     input.addEventListener('input', () => { if (window.gsap) gsap.killTweensOf(state); state.v = +input.value; draw(); }); // 1:1 under the finger
