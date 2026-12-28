@@ -167,10 +167,10 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .motion .hero{height:260svh;margin-top:calc(-1*var(--bar))}
 .motion .hero .stage{position:sticky;top:0;height:100svh;min-height:0;padding-top:calc(var(--bar) + clamp(28px,9svh,110px));perspective:1500px}
 .fan{display:none}.motion .fan{display:contents}.hd{pointer-events:none}
-.motion .flood{display:block;position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none}
-.motion .evening{height:560svh;margin-top:-100svh;z-index:1;visibility:hidden}.motion .evening.on{visibility:visible}
+.evening .sky{display:none}.motion .evening .sky{display:block;z-index:0;isolation:isolate;background:url(/the-red-spoon-site/assets/city/still.jpg) 70% 50%/cover}.motion .evening .sky:after{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(75% 90% at 50% 52%,rgba(8,8,13,.12) 20%,rgba(8,8,13,.66) 78%)}.motion .evening .beats{text-shadow:0 2px 18px rgba(8,8,13,.75)}.evening .cred{display:none}@media(min-width:861px){.motion .evening .cred{display:block;position:absolute;right:var(--pad);bottom:16px;z-index:2;color:#C9BFB7;text-shadow:0 0 5px #000}.evening .cred a{color:inherit}}
+.motion .evening{background:var(--ink);height:560svh;margin-top:-100svh;z-index:1;visibility:hidden}.motion .evening.on{visibility:visible}
 .motion .evening .stage{position:sticky;top:0;height:100svh;padding:0;overflow:clip;perspective:1500px}
-.motion .clock{display:grid;place-items:center;position:absolute;inset:var(--bar) 0 0;font-family:var(--serif);font-size:min(41vw,86svh);letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.17);font-variant-numeric:lining-nums tabular-nums}
+.motion .clock{display:grid;place-items:center;position:absolute;inset:var(--bar) 0 0;font-family:var(--serif);font-size:min(41vw,86svh);letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.12);font-variant-numeric:lining-nums tabular-nums}
 .motion .device{display:block;position:absolute;z-index:1;left:50%;top:calc(50% + var(--bar)/2);height:min(82svh,820px);aspect-ratio:413/820;transform:translate(-50%,-50%)}
 .motion .tilt,.motion .lean{height:100%;transform-style:preserve-3d}
 .motion .device .phone{height:100%;box-shadow:0 50px 90px -30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16)}
