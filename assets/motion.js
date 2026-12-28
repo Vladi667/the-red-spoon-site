@@ -40,10 +40,10 @@
 
   // 2. One evening on one phone. The clock is the scrollbar.
   if (eve) {
-    const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve), late = $('.now', eve);
-    const mins = beats.map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { m: mins[0] }, stops = [0, 1, 2, 5.1], meal = skies.supper;
+    const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve), rail = $('.times', eve), tail = $('.tail', eve);
+    const mins = beats.map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { m: mins[0] }, stops = [0, 1, 2, 5.1], moments = [0, 1, 2, 3.1, 5.1], meal = skies.supper;
     const watch = $('.watch', eve), hh = $$('.hh,.hs', watch), mm = $$('.mm,.ms', watch), wide = () => innerWidth > 860;
-    const show = () => { const m = Math.round(now.m); hh.forEach(e => { e.style.transform = `rotate(${(now.m / 2).toFixed(2)}deg)`; }); mm.forEach(e => { e.style.transform = `rotate(${(now.m * 6).toFixed(1)}deg)`; }); clock.textContent = late.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+    const show = () => { const m = Math.round(now.m); hh.forEach(e => { e.style.transform = `rotate(${(now.m / 2).toFixed(2)}deg)`; }); mm.forEach(e => { e.style.transform = `rotate(${(now.m * 6).toFixed(1)}deg)`; }); tail.style.transform = `rotate(${(now.m * 6).toFixed(1)}deg)`; tail.style.setProperty('--s', Math.min(270, (now.m - mins[0]) * 6).toFixed(1) + 'deg'); tail.style.opacity = (1 - 0.5 * Math.min(1, Math.max(0, (now.m - mins[0] - 25) / 35))).toFixed(2); clock.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
     gsap.set(shots.slice(1), { yPercent: 101 }); gsap.set(beats.slice(1), { opacity: 0, y: 60 });
     const tl = scrub(eve);
     beats.forEach((b, i) => {
@@ -52,15 +52,16 @@
       tl.to(beats[i - 1], { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, dine ? 2.4 : t)
         .to(shots[i - 1], { scale: 0.92, opacity: 0.45, duration: 0.45, ease: 'power1.inOut' }, t)
         .to(shots[i], { yPercent: 0, duration: 0.45, ease: 'power2.inOut' }, t)
-        .to(now, { m: mins[i], duration: dine ? 2 : 0.5, onUpdate: show }, dine ? 2.75 : t)
+        .to(now, { m: mins[i], duration: dine ? 1.7 : 0.5, onUpdate: show }, dine ? 3.2 : t)
         .to(b, { opacity: 1, y: 0, duration: 0.22, ease: 'power1.out' }, t + 0.24);
     });
+    tl.to(now, { m: 18 * 60 + 30, duration: 0.55, onUpdate: show }, 2.5); // to the table, at the booked time
     // The clock hangs on the side the words leave free, and passes behind the phone to change sides.
     const side = d => () => { if (!wide()) return 0; const half = $('.device', eve).offsetWidth / 2, free = innerWidth / 2 - half; return d * (half + Math.min(free / 2, 330)); };
     const nook = { x: () => wide() ? $('.say2').offsetLeft - innerWidth / 2 + watch.offsetWidth * 0.26 : 0, y: () => wide() ? $('.say2').offsetTop + $('.say2 h2').offsetTop - 26 - watch.offsetHeight * 0.26 - watch.offsetTop - watch.offsetHeight / 2 : 0, scale: () => wide() ? 0.52 : 1, '--n': 1 };
     show();
     // Draw the clock once, unseen, while the visitor looks at the city: its first real appearance then costs nothing.
-    const early = () => { if (scrollY > innerHeight * 0.6) return; const c = watch.cloneNode(true); c.style.cssText = 'position:fixed;left:50%;top:30%;opacity:.004;pointer-events:none;z-index:1;transform:perspective(1100px) rotateY(6deg)'; c.style.setProperty('--n', 0.5); const w = document.createElement('div'); w.className = 'evening'; w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;inset:0;height:auto;margin:0;visibility:visible;background:none;pointer-events:none;z-index:1'; w.append(c); document.body.append(w); setTimeout(() => w.remove(), 1500); };
+    const early = () => { if (scrollY > innerHeight * 0.6) return; const c = watch.cloneNode(true); c.style.cssText = 'position:fixed;left:50%;top:30%;opacity:.004;pointer-events:none;z-index:1;transform:perspective(1100px) rotateY(6deg)'; c.style.setProperty('--n', 0.5); const w = document.createElement('div'); w.className = 'evening'; w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;inset:0;height:auto;margin:0;visibility:visible;background:none;pointer-events:none;z-index:1'; const g = rail.cloneNode(true); g.inert = true; g.style.opacity = 0.004; w.append(c, g); document.body.append(w); setTimeout(() => w.remove(), 1500); };
     (function wait() { root.classList.contains('warm') ? setTimeout(early, 300) : setTimeout(wait, 200); })();
     tl.fromTo(watch, { x: side(1), y: 0, scale: 1 }, { x: side(-1), duration: 0.5, ease: 'power1.inOut' }, 0.5).to(watch, { x: side(1), duration: 0.5, ease: 'power1.inOut' }, 1.5)
       .to(watch, { ...nook, autoAlpha: () => wide() ? 1 : 0, duration: 0.42, ease: 'power2.inOut' }, 2.42).to(watch, { x: side(-1), y: 0, scale: 1, autoAlpha: 1, '--n': 0, duration: 0.42, ease: 'power2.inOut' }, 4.55);
@@ -74,12 +75,14 @@
     tl.fromTo(watch, { rotationY: -6 }, { rotationY: 6, duration: all }, 0);
     tl.fromTo('.evening .scr', { '--g': 0 }, { '--g': 1, duration: all }, 0);
     if (skies.hero) tl.fromTo(skies.hero, { eve: 0 }, { eve: 1, duration: all }, 0);
-    // The visitor can also drive the evening: the four times, or a tap on the phone for the next moment.
-    const times = $$('.times button', eve), jump = i => gsap.to(window, { duration: 1.1, ease: 'power2.inOut', scrollTo: { y: eve.getBoundingClientRect().top + scrollY + (eve.offsetHeight - innerHeight) * stops[i] / tl.duration(), autoKill: true } });
-    const at = () => { const t = tl.time(); return t < 0.5 ? 0 : t < 1.5 ? 1 : t < 4.4 ? 2 : 3; };
-    const mark = () => { times.forEach((b, i) => b.setAttribute('aria-current', i === at())); if (!meal) return; const o = +gsap.getProperty('.supper', 'opacity'); if (tl.time() > 0.02) meal.load(); meal.show(o > 0.001); skies.hero.rest = o > 0.999; }; // the city rests while the table covers it
+    // The visitor can also drive the evening: the five moments, or a tap on the phone for the next moment.
+    const plate = $('.plate', rail), run = $('.rule>i', rail), lit = $('.lit', rail); let was = [];
+    const times = $$('.times button', eve), jump = i => gsap.to(window, { duration: 1.1, ease: 'power2.inOut', scrollTo: { y: eve.getBoundingClientRect().top + scrollY + (eve.offsetHeight - innerHeight) * moments[i] / tl.duration(), autoKill: true } });
+    const at = () => { const t = tl.time(); return t < 0.5 ? 0 : t < 1.5 ? 1 : t < 2.55 ? 2 : t < 4.55 ? 3 : 4; };
+    const mark = () => { const p = Math.min(1, tl.time() / 5.1); const k = at(), q = moments.filter(m => p >= m / 5.1 - 0.004).length; plate.style.transform = `translateX(${(p * 100).toFixed(3)}%)`; run.style.transform = `scaleX(${p.toFixed(4)})`; lit.style.transform = `translateX(${((p - 1) * 100).toFixed(3)}%)`; lit.firstChild.style.transform = `translateX(${((1 - p) * 100).toFixed(3)}%)`; // only moves what is already drawn
+      if (k !== was[0] || q !== was[1]) { was = [k, q]; times.forEach((b, i) => { b.setAttribute('aria-current', i === k); b.classList.toggle('past', i < q); }); } if (!meal) return; const o = +gsap.getProperty('.supper', 'opacity'); if (tl.time() > 0.02) meal.load(); meal.show(o > 0.001); skies.hero.rest = o > 0.999; }; // the city rests while the table covers it
     tl.eventCallback('onUpdate', mark); mark(); times.forEach((b, i) => b.addEventListener('click', () => jump(i)));
-    $('.device', eve).addEventListener('click', () => { gsap.fromTo('.evening .lean', { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1,.5)' }); jump(Math.min(beats.length - 1, at() + 1)); });
+    $('.device', eve).addEventListener('click', () => { gsap.fromTo('.evening .lean', { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1,.5)' }); jump(Math.min(times.length - 1, at() + 1)); });
     // Every phone leans towards the pointer, the opening's and the evening's alike.
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
       const rx = gsap.quickTo('.lean', 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo('.lean', 'rotationY', { duration: 0.6, ease: 'power3' }), gleam = gsap.quickTo('.glare', 'xPercent', { duration: 0.9, ease: 'power3' }), pan = gsap.quickTo(skies.hero, 'px', { duration: 1.2, ease: 'power3' }), tip = gsap.quickTo(skies.hero, 'py', { duration: 1.2, ease: 'power3' });
