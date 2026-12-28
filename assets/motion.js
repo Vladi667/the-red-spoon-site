@@ -4,41 +4,27 @@
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const calm = !root.classList.contains('motion') || !window.gsap;
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Draggable, InertiaPlugin);
-  spoons(); crave(); seat();
+  const skies = sky(); plates(); crave(); seat();
   if (!root.classList.contains('motion')) return;
   ScrollTrigger.config({ ignoreMobileResize: true });
   const scrub = (trigger, extra) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger, start: 'top top', end: 'bottom bottom', scrub: 0.45, invalidateOnRefresh: true, ...extra } });
 
-  // 1. The spoon comes forward until its red fills the room.
-  const hero = $('.hero');
+  // 1. The camera dives into the chosen restaurant's light until its red fills the room, and the app rises out of it.
+  const hero = $('.hero'), eve = $('.evening');
   if (hero) {
-    const spoon = $('.spoon', hero), stage = $('.stage', hero), OX = 0.735, OY = 0.79; // a point inside the solid part of the bowl
-    const words = SplitText.create('.hero h1', { type: 'words,chars' }), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-    gsap.from(words.chars, { yPercent: 70, rotation: 9, opacity: 0, duration: 0.8, stagger: 0.022, ease: 'back.out(1.6)' });
-    gsap.from('.hero .in:not(h1)', { opacity: 0, duration: 0.5, delay: 0.35, stagger: 0.08, ease: 'power2.out' });
-    // The spoon balances under the pointer, and the letters give way to it.
-    if (fine) {
-      const lay = $('.lay', hero), tip = gsap.quickTo(lay, 'rotation', { duration: 0.9, ease: 'power3' }), lift = gsap.quickTo(lay, 'y', { duration: 0.9, ease: 'power3' });
-      const push = words.chars.map(c => ({ c, x: gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' }), y: gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' }) }));
-      const spots = () => push.forEach(p => { const r = p.c.getBoundingClientRect(); p.cx = r.left + r.width / 2 - gsap.getProperty(p.c, 'x'); p.cy = r.top + r.height / 2 - gsap.getProperty(p.c, 'y'); });
-      hero.addEventListener('pointerenter', spots); ScrollTrigger.addEventListener('scrollEnd', spots); setTimeout(spots, 1300);
-      hero.addEventListener('pointermove', e => { tip((e.clientY / innerHeight - 0.5) * 5); lift((e.clientX / innerWidth - 0.5) * 26);
-        push.forEach(p => { const dx = p.cx - e.clientX, dy = p.cy - e.clientY, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 190) ** 2 * 46; p.x(dx / d * f); p.y(dy / d * f); }); });
-      hero.addEventListener('pointerleave', () => { tip(0); lift(0); push.forEach(p => { p.x(0); p.y(0); }); });
-    }
-    gsap.from($('.lay', hero), { xPercent: -60, opacity: 0, duration: 1.3, ease: 'expo.out' });
-    const box = () => ({ w: spoon.clientWidth || spoon.getBoundingClientRect().width / (gsap.getProperty(spoon, 'scaleX') || 1), l: parseFloat(getComputedStyle(spoon).left), b: parseFloat(getComputedStyle(spoon).bottom) });
-    const at = () => { const { w, l, b } = box(), h = w * 236 / 1260; return { x: l + w * OX, y: stage.clientHeight - b - h * (1 - OY), h }; };
-    scrub(hero)
-      .to('.hero .txt', { opacity: 0, yPercent: -26, scale: 0.94, duration: 0.34, ease: 'power1.in' }, 0)
-      .to(spoon, { x: () => stage.clientWidth / 2 - at().x, y: () => stage.clientHeight / 2 - at().y, duration: 0.62, ease: 'power1.inOut' }, 0.04)
-      .to(spoon, { scale: () => 5.2 * Math.hypot(stage.clientWidth, stage.clientHeight) / at().h, duration: 0.9, ease: 'expo.in', transformOrigin: `${OX * 100}% ${OY * 100}%`, force3D: false }, 0.04)
-      .to('.hero .flood', { opacity: 1, duration: 0.08 }, 0.86)
-      .to({}, { duration: 0.56 }, 0.94); // the evening slides in over this last part, red on red
+    const c = skies.hero, dive = { p: 0 }, stage = $('.stage', hero), words = SplitText.create('.hero h1', { type: 'words' });
+    gsap.timeline({ defaults: { ease: 'expo.out' } }).from(words.words, { yPercent: 45, opacity: 0, duration: 1.1, stagger: 0.07 }, 0.1).from('.hero .in:not(h1)', { opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power2.out' }, 0.45)
+      .from(c, { zoom: 2.6, duration: 2.6, ease: 'power3.out' }, 0);
+    const fly = () => { const p = dive.p, v = c.view, to = c.pick, e = 1 - (1 - p) ** 3; if (!p) { c.x = c.y = 0; c.fx = c.fy = null; c.zoom = 1; c.fill = 0; return; } gsap.killTweensOf(c); c.zoom = Math.exp(p * Math.log(26)); c.x = to.x * e; c.y = to.y * e; c.fx = v.fx + (0.5 - v.fx) * e; c.fy = v.fy + (0.5 - v.fy) * e; c.fill = Math.max(0, (p - 0.55) / 0.45) ** 3; };
+    scrub(hero).to('.hero .txt, .hero .note, .hero .shade', { opacity: 0, duration: 0.2, ease: 'power1.in' }, 0).to('.hero .txt', { y: -70, duration: 0.2, ease: 'power1.in' }, 0).to('.pins', { autoAlpha: 0, duration: 0.08 }, 0)
+      .to(dive, { p: 1, duration: 0.7, ease: 'power1.inOut', onUpdate: fly }, 0.02).to('.hero .flood', { opacity: 1, duration: 0.04 }, 0.7)
+      .fromTo('.hd .tilt', { y: () => stage.clientHeight, rotationY: 14, rotationX: 24, scale: 0.8 }, { y: 0, rotationY: -16, rotationX: 5, scale: 1, duration: 0.42, ease: 'power3.out' }, 0.5).to({}, { duration: 0.08 }, 0.92);
+    // Same phone, same place: the evening takes over at the exact pixel where the opening ends.
+    const swap = () => eve.classList.toggle('on', eve.getBoundingClientRect().top <= 0.5); addEventListener('scroll', swap, { passive: true }); addEventListener('resize', swap); swap();
+    gsap.fromTo('.evening .beats, .evening .clock, .evening .times', { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: eve, start: 'top top', end: '+=22%', scrub: 0.3 } });
   }
 
   // 2. One evening on one phone. The clock is the scrollbar.
-  const eve = $('.evening');
   if (eve) {
     const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve);
     const mins = beats.map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { m: mins[0] };
@@ -63,11 +49,11 @@
     const at = () => Math.min(beats.length - 1, Math.round(tl.time())), mark = () => times.forEach((b, i) => b.setAttribute('aria-current', i === at()));
     tl.eventCallback('onUpdate', mark); mark(); times.forEach((b, i) => b.addEventListener('click', () => jump(i)));
     $('.device', eve).addEventListener('click', () => { gsap.fromTo('.evening .lean', { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1,.5)' }); jump(Math.min(beats.length - 1, at() + 1)); });
-    // The phone leans towards the pointer; a spring-like follow that can be redirected at any time.
+    // Every phone leans towards the pointer, the opening's and the evening's alike.
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      const rx = gsap.quickTo('.evening .lean', 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo('.evening .lean', 'rotationY', { duration: 0.6, ease: 'power3' });
-      eve.addEventListener('pointermove', e => { rx((0.5 - e.clientY / innerHeight) * 10); ry((e.clientX / innerWidth - 0.5) * 14); });
-      eve.addEventListener('pointerleave', () => { rx(0); ry(0); });
+      const rx = gsap.quickTo('.lean', 'rotationX', { duration: 0.6, ease: 'power3' }), ry = gsap.quickTo('.lean', 'rotationY', { duration: 0.6, ease: 'power3' }), pan = gsap.quickTo(skies.hero, 'px', { duration: 1.2, ease: 'power3' }), tip = gsap.quickTo(skies.hero, 'py', { duration: 1.2, ease: 'power3' });
+      addEventListener('pointermove', e => { rx((0.5 - e.clientY / innerHeight) * 10); ry((e.clientX / innerWidth - 0.5) * 16); pan((0.5 - e.clientX / innerWidth) * 2); tip((0.5 - e.clientY / innerHeight) * 2); });
+      document.addEventListener('pointerleave', () => { rx(0); ry(0); pan(0); tip(0); });
     }
   }
 
@@ -90,8 +76,8 @@
   $$('.lines li').forEach(li => gsap.fromTo(li, { opacity: 0.16 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: li, start: 'top 82%', end: 'top 52%', scrub: 0.3 } }));
   // 5. Screens stand up from the table as they arrive.
   $$('.rise').forEach(e => gsap.fromTo(e, { rotationX: 34, scale: 0.86, transformPerspective: 1300, transformOrigin: '50% 100%' }, { rotationX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: e, start: 'top 98%', end: 'top 38%', scrub: 0.4 } }));
-  // 6. Last course: the spoon is laid back down.
-  if ($('.last')) gsap.fromTo('.last .spoon', { xPercent: -70, rotation: -8 }, { xPercent: 0, rotation: 0, ease: 'none', scrollTrigger: { trigger: '.last', start: 'top 85%', end: 'bottom bottom', scrub: 0.5 } });
+  // 6. Last look: the camera pulls back until the whole city is lit.
+  if (skies.last) gsap.fromTo(skies.last, { zoom: 5 }, { zoom: 1, ease: 'none', scrollTrigger: { trigger: '.last', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
 
   // Toss a craving onto the plate: thrown with the hand's speed, it is served where it would have landed.
   function crave() {
@@ -141,18 +127,35 @@
     gsap.from(tables, { scale: 0, rotation: () => gsap.utils.random(-40, 40), ease: 'back.out(1.3)', stagger: 0.12, scrollTrigger: { trigger: '.room', start: 'top 92%', end: 'top 45%', scrub: 0.5 } });
   }
 
-  // The spoon you can drag: how many meals until the restaurant treats you?
-  function spoons() {
+  // The city: choose a time and the restaurants with a table then stay lit. Choose a light and the scroll will dive into it.
+  function sky() {
+    const out = {}, h = $('.hero .sky'), l = $('.last .sky');
+    if (h) {
+      const pins = $$('.pins button'), hours = $$('.hours button'), count = $('.count'), min = t => t.slice(0, 2) * 60 + +t.slice(3);
+      const c = out.hero = City(h, { calm, places: pins.map(b => ({ lng: +b.dataset.lng, lat: +b.dataset.lat })), view: (W, H) => W > 860 ? { fx: 0.68, fy: 0.55, k: Math.max(H / 0.047, W / 0.075) } : { fx: 0.52, fy: 0.75, k: Math.min(H * 0.42 / 0.034, W / 0.03) },
+        onDraw: a => pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; b.classList.toggle('left', x > innerWidth - 190); b.classList.toggle('right', x < 190); }) });
+      const pick = i => { c.pick = c.places[i]; pins.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (calm) c.draw(performance.now()); };
+      const at = t => { let n = 0; hours.forEach(b => b.setAttribute('aria-pressed', b.textContent === t)); pins.forEach((b, i) => { const s = b.dataset.s.split(' ').find(x => min(x) >= min(t) && min(x) < min(t) + 30); c.places[i].on = s ? 1 : 0; b.disabled = !s; $('i', b).textContent = s || ''; if (s) n++; });
+        count.textContent = count.dataset.t.replace('#', n).replace('%', t); if (!c.pick || !c.pick.on) pick(c.places[1].on ? 1 : c.places.findIndex(p => p.on)); if (calm) c.draw(performance.now()); };
+      hours.forEach(b => b.addEventListener('click', () => at(b.textContent))); pins.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && pick(i)); }); at('19:30');
+    }
+    if (l) out.last = City(l, { calm, places: [[6.1661, 46.2038], [6.1399, 46.1826], [6.1473, 46.2114], [6.1386, 46.1982], [6.1474, 46.2015], [6.1534, 46.2018], [6.144, 46.1816], [6.1425, 46.2244], [6.1417, 46.1967], [6.1398, 46.2265]].map(([lng, lat]) => ({ lng, lat })), view: (W, H) => ({ fx: 0.5, fy: 0.5, k: Math.max(H / 0.05, W / 0.075) }) });
+    return out;
+  }
+
+  // A plate per meal: how many until the restaurant treats you?
+  function plates() {
     const box = $('.play'); if (!box) return;
-    const input = $('input', box), num = $('.num', box), fill = $('.full', box), say = $('.say', box), gifts = $$('.gifts li', box), max = +input.max;
+    const input = $('input', box), num = $('.num', box), fill = $('.full', box), pile = $$('.pile i', box), say = $('.say', box), gifts = $$('.gifts li', box), max = +input.max;
     const state = { v: +input.value }, words = say.dataset;
     const draw = () => { const n = Math.round(state.v), pts = Math.round(50 + state.v * 70);
-      fill.style.clipPath = `inset(-20% ${100 - state.v / max * 100}% -20% 0)`; num.textContent = pts;
+      fill.style.transform = `scaleX(${state.v / max})`; pile.forEach((p, i) => { const f = Math.max(0, Math.min(1, state.v - i)); p.style.opacity = Math.min(1, f * 2.5); p.style.transform = `translate(${(i % 3 - 1) * 5}px,${-(1 - f) * 170}px) rotate(${(1 - f) * (i % 2 ? 14 : -14)}deg)`; }); num.textContent = pts;
       say.textContent = (n === 0 ? words.zero : n === 1 ? words.one : words.many).replace('#', n);
       gifts.forEach(g => { const had = g.classList.contains('got'), has = 50 + n * 70 >= +g.dataset.p; g.classList.toggle('got', has); if (has && !had && !calm) gsap.fromTo(g, { scale: 1.3 }, { scale: 1, duration: 0.9, ease: 'elastic.out(1,.45)', overwrite: true }); }); input.setAttribute('aria-valuetext', `${say.textContent} ${50 + n * 70} ${words.unit}`); };
     const go = (v, d = 0.5) => { v = Math.max(0, Math.min(max, v)); if (calm) { state.v = v; input.value = v; return draw(); } gsap.to(state, { v, duration: d, ease: 'power3.out', overwrite: true, onUpdate() { input.value = state.v; draw(); } }); };
     input.addEventListener('input', () => { if (window.gsap) gsap.killTweensOf(state); state.v = +input.value; draw(); }); // 1:1 under the finger
     input.addEventListener('change', () => go(Math.round(state.v)));                                                  // settles on a whole meal
+    $('.pile', box).addEventListener('click', () => go(state.v >= max ? 0 : Math.round(state.v) + 1));
     input.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.round(state.v) + d, 0.3); } });
     draw();
     if (!calm) { go(0, 0); ScrollTrigger.create({ trigger: box, start: 'top 60%', once: true, onEnter: () => { if (state.v === 0) go(3, 1.4); } }); }
