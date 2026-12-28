@@ -68,6 +68,8 @@ a{color:inherit;text-underline-offset:.2em}
 .beats p{margin:14px auto 28px;max-width:34ch}.beats .phone{max-width:270px;margin-inline:auto}
 .beats li{display:flex;flex-direction:column}.beats .phone{margin-top:auto}.beats h2{font-size:clamp(2rem,3.2vw,2.8rem)}
 
+.supper{max-width:1320px;margin:72px auto 0}.cloth{position:relative;aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#120A07}.cloth img,.cloth canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cloth canvas{opacity:0;transition:opacity .5s}.cloth canvas.on{opacity:1}.say2{padding-top:28px}.say2 p{margin-top:12px}
+
 /* 2b. Toss a craving */
 button{font:inherit;color:inherit}
 .times{display:none}
@@ -168,7 +170,13 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .motion .hero .stage{position:sticky;top:0;height:100svh;min-height:0;padding-top:calc(var(--bar) + clamp(28px,9svh,110px));perspective:1500px}
 .fan{display:none}.motion .fan{display:contents}.hd{pointer-events:none}
 .evening .sky{display:none}.motion .evening .sky{display:block;z-index:0;isolation:isolate;background:url(/the-red-spoon-site/assets/city/still.jpg) 70% 50%/cover}.motion .evening .sky:after{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(75% 90% at 50% 52%,rgba(8,8,13,.12) 20%,rgba(8,8,13,.66) 78%)}.motion .evening .beats{text-shadow:0 2px 18px rgba(8,8,13,.75)}.evening .cred{display:none}@media(min-width:861px){.motion .evening .cred{display:block;position:absolute;right:var(--pad);bottom:16px;z-index:2;color:#C9BFB7;text-shadow:0 0 5px #000}.evening .cred a{color:inherit}}
-.motion .evening{background:var(--ink);height:560svh;margin-top:-100svh;z-index:1;visibility:hidden}.motion .evening.on{visibility:visible}
+.spin{display:none}.motion .spin{display:inline}
+.motion .hero .stage,.motion .evening .stage{touch-action:pan-y}
+@media(hover:hover){.motion .hero .stage{cursor:grab}.motion .hero .stage.held,.motion .evening .stage.held{cursor:grabbing}}
+.motion .supper{position:absolute;inset:0;margin:0;max-width:none;opacity:0;visibility:hidden}.motion .cloth{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.motion .say2{position:absolute;padding:0;inset:var(--bar) auto 0 max(var(--pad),calc(50vw - 660px));width:min(34vw,500px);display:flex;flex-direction:column;justify-content:center;text-align:left;text-shadow:0 2px 24px rgba(0,0,0,.75)}
+.motion .say2 h2{font-size:clamp(2.6rem,5.4vw,5.4rem)}.motion .say2 p{margin-top:20px;font-size:clamp(1.0625rem,1.45vw,1.3rem)}
+.motion .evening{background:var(--ink);height:760svh;margin-top:-100svh;z-index:1;visibility:hidden}.motion .evening.on{visibility:visible}
 .motion .evening .stage{position:sticky;top:0;height:100svh;padding:0;overflow:clip;perspective:1500px}
 .motion .clock{display:grid;place-items:center;position:absolute;inset:var(--bar) 0 0;font-family:var(--serif);font-size:min(41vw,86svh);letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.12);font-variant-numeric:lining-nums tabular-nums}
 .motion .device{display:block;position:absolute;z-index:1;left:50%;top:calc(50% + var(--bar)/2);height:min(82svh,820px);aspect-ratio:413/820;transform:translate(-50%,-50%)}
@@ -181,7 +189,7 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .motion .beats li:nth-child(even){left:auto;right:max(var(--pad),calc(50vw - 660px))}
 .motion .beats h2{font-size:clamp(2.2rem,4.7vw,4.6rem);hyphens:manual}.motion .beats p{margin:20px 0 0;font-size:clamp(1.0625rem,1.45vw,1.3rem)}
 .motion .beats .phone,.motion .beats time{display:none}
-.motion .device{cursor:pointer}
+.motion .device{cursor:pointer;pointer-events:none}.motion .evening .tilt{pointer-events:auto}
 .motion .times{display:flex;position:absolute;z-index:3;left:calc(var(--pad) - 14px);bottom:20px}
 .times button{background:none;border:0;color:#fff;padding:12px 14px;cursor:pointer;opacity:.6;font-variant-numeric:tabular-nums;transition:opacity .2s}.times button[aria-current=true]{opacity:1;font-weight:700}.times button:hover{opacity:1}.times button:focus-visible{outline-color:#fff}
 .motion .crave{min-height:100svh;display:flex;flex-direction:column}
@@ -204,6 +212,7 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
  .txt{max-width:none}.hero h1{font-size:clamp(2.7rem,13.4vw,5.4rem)}.hero .lead{margin-top:12px;font-size:1.0625rem}.hours{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1*var(--pad)) 0;padding-inline:var(--pad)}.hours button{flex:none}.count{margin-top:10px;font-size:.9375rem}.hero .acts{margin-top:14px}.hero .soon{display:none}.hero .note{left:var(--pad);bottom:10px}
  .faq .wrap,.start ol{grid-template-columns:1fr}.last h2{font-size:clamp(4rem,21vw,9rem)}
  .motion .clock{place-items:start center;padding-top:1svh;font-size:min(33vw,20svh);color:rgba(255,255,255,.3)}
+ .motion .say2{inset:calc(var(--bar) + min(33vw,20svh)) var(--pad) auto;width:auto;text-align:center}.motion .say2 h2{font-size:clamp(2rem,10vw,3.4rem)}.motion .say2 p{margin-top:10px;font-size:1rem}
  .motion .device{top:auto;bottom:-15svh;height:min(68svh,175vw);transform:translate(-50%,0)}
  .motion .beats li,.motion .beats li:nth-child(even){left:var(--pad);right:var(--pad);width:auto;justify-content:flex-start;text-align:center;top:min(33vw,20svh);padding-top:1svh}
  .motion .beats h2{font-size:clamp(1.9rem,8.6vw,3.2rem)}.motion .beats p{margin:10px auto 0;font-size:1rem;line-height:1.4}
