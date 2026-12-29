@@ -2,7 +2,7 @@
 // Without JavaScript or with reduced motion, the page is the plain layout from style.css.
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
-  const calm = !root.classList.contains('motion') || !window.gsap;
+  const calm = !root.classList.contains('motion') || !window.gsap, small = matchMedia('(max-width:600px)');
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Draggable, InertiaPlugin);
   const skies = sky(); plates(); crave(); seat();
   if (!root.classList.contains('motion')) return;
@@ -81,13 +81,13 @@
     }
   }
 
-  // 3. A camera moving over the restaurant's screen. data-f = "x,y,width,height" of the area to show, in the 1280x800 screenshot.
+  // 3. A camera moving over the restaurant's screen. data-f = "x,y,width,height" of the area to show, in the 1280x800 screenshot; data-p = the same in the 393x2200 phone one.
   $$('.tour').forEach(tour => {
-    const frame = $('.screen', tour), img = $('img', frame), caps = $$('.cap', tour), IW = 1280, IH = 800;
-    const cam = f => { const [x, y, w, h] = f.split(',').map(Number), W = frame.clientWidth, H = frame.clientHeight, base = Math.max(W / IW, H / IH);
+    const frame = $('.screen', tour), img = $('img', frame), caps = $$('.cap', tour); let IW, IH; // on a phone the picture is the app as a phone shows it
+    const size = () => { [IW, IH] = small.matches ? [393, 2200] : [1280, 800]; gsap.set(img, { width: IW, height: IH, maxWidth: 'none', transformOrigin: '0 0', force3D: false }); }; size(); ScrollTrigger.addEventListener('refreshInit', size);
+    const cam = i => { const f = caps[i].dataset[small.matches ? 'p' : 'f']; const [x, y, w, h] = f.split(',').map(Number), W = frame.clientWidth, H = frame.clientHeight, base = Math.max(W / IW, H / IH);
       const k = Math.max(Math.min(W / w, H / h), base), clamp = (v, view, full) => Math.min(0, Math.max(view - full, v)); return { x: clamp(W / 2 - x * k, W, IW * k), y: clamp(H / 2 - y * k, H, IH * k), k }; };
-    const pose = i => ({ x: () => cam(caps[i].dataset.f).x, y: () => cam(caps[i].dataset.f).y, scale: () => cam(caps[i].dataset.f).k });
-    gsap.set(img, { width: IW, height: IH, maxWidth: 'none', transformOrigin: '0 0', force3D: false });
+    const pose = i => ({ x: () => cam(i).x, y: () => cam(i).y, scale: () => cam(i).k });
     gsap.set(caps.slice(1), { opacity: 0, y: 40 });
     const tl = scrub(tour); tl.fromTo(img, pose(0), { ...pose(0), duration: 0.45 }, 0);
     caps.forEach((c, i) => { if (!i) return; const t = i - 0.55;
@@ -167,8 +167,9 @@
     const h = $('.hero .sky'), v = $('.evening .sky'), l = $('.last .sky'), base = $('script[src$="motion.js"]').src, pins = $$('.pins button'); if (!window.City || !(h || l)) return {};
     const SPOTS = [[46.2038, 6.1661], [46.1826, 6.1399], [46.2114, 6.1473], [46.1982, 6.1386], [46.2015, 6.1474], [46.2018, 6.1534], [46.2032, 6.1497], [46.1816, 6.144], [46.2244, 6.1425], [46.1967, 6.1417], [46.1999, 6.1456], [46.2265, 6.1398]];
     const c = City(h || l, { calm, base, end: l, host: seen => seen.has(l) ? l : !h || !(seen.has(h) || seen.has(v)) ? null : $('.evening').classList.contains('on') && !calm ? v : h, places: pins.length ? pins.map(b => ({ lng: +b.dataset.lng, lat: +b.dataset.lat })) : SPOTS.map(([lat, lng]) => ({ lat, lng })),
-      view: (W, H, a) => a.host === l ? { still: 1, x: 150, y: -100, h: 60, d: W > H ? 3300 : 4300, az: -30, el: 7.5, fov: W > H ? 42 : 50, sy: W > H ? 0.27 : 0.2, sway: 7 } : W > 860 ? { x: -100, y: 100, h: 60, d: 4050, az: -11, el: 10.5, fov: 38, sx: 0.14, sy: 0 } : { x: -120, y: 60, h: 0, d: 7700, az: -15, el: 16.5, fov: 38, sx: 0.025, sy: 0.32 + Math.max(0, 830 - H) * 0.00092 },
-      onDraw: a => { if (a.host === h) pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; b.classList.toggle('left', x > innerWidth - 190); b.classList.toggle('right', x < 190); }); } });
+      view: (W, H, a) => a.host === l ? { still: 1, x: 150, y: -100, h: 60, d: W > H ? 3300 : 4300, az: -30, el: 7.5, fov: W > H ? 42 : 50, sy: W > H ? 0.27 : 0.2, sway: 7 } : W > H ? { x: -100, y: 100, h: 60, d: 4050, az: -11, el: 10.5, fov: 38, sx: 0.14, sy: H < 500 ? 0.09 : 0 } : { x: -120, y: 60, h: 0, d: 7700, az: -15, el: 16.5, fov: 38, sx: 0.025, sy: 0.32 + Math.max(0, 830 - H) * 0.00092 },
+      onDraw: a => { if (a.host === h) pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; const l = x > innerWidth - 190, n = l ? Math.min(0, Math.round(innerWidth - 32 - x)) : 0; b.classList.toggle('left', l); if (b.n !== n) b.style.setProperty('--n', `${b.n = n}px`); // the card never leaves the window
+         b.classList.toggle('right', x < 190); }); } });
     window.city = c;
     const out = { city: c, hero: h && c, last: l && c }, cloth = $('.cloth'); if (l && h) { c.watch(l); c.watch(v); }
     if (h && !calm) hold(c, [$('.hero .stage'), $('.evening .stage')]); // the dinner needs a few seconds to prepare, so it starts once the city stands
