@@ -1,6 +1,6 @@
 /* Brand charter: Georgia for headings, Arial for text, #B30920, white ground. Layout without motion first; .motion turns it into the scroll story. */
 @view-transition{navigation:auto}
-:root{--spring:linear(0.000,0.046,0.148,0.271,0.394,0.506,0.604,0.687,0.755,0.810,0.854,0.889,0.916,0.936,0.953,0.965,0.974,0.981,0.987,0.991,0.994,0.996,0.998,0.999,1.000);--red:#B30920;--red-dark:#850719;--ink:#171310;--muted:#625B56;--paper:#F8F4ED;--line:#E6DFD8;--pad:clamp(20px,5vw,72px);--bar:64px;--rail:134px;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif}
+:root{--spring:linear(0.000,0.046,0.148,0.271,0.394,0.506,0.604,0.687,0.755,0.810,0.854,0.889,0.916,0.936,0.953,0.965,0.974,0.981,0.987,0.991,0.994,0.996,0.998,0.999,1.000);--red:#B30920;--red-dark:#850719;--ink:#171310;--muted:#625B56;--paper:#F8F4ED;--line:#E6DFD8;--pad:clamp(20px,5vw,72px);--bar:64px;--rail:104px;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{font:400 1.0625rem/1.55 var(--sans);color:var(--ink);background:#fff;overflow-x:clip}
@@ -62,7 +62,7 @@ a{color:inherit;text-underline-offset:.2em}
 /* 2. The evening */
 .evening{position:relative;background:var(--red);color:#fff;text-align:center}
 .evening .stage{padding:96px var(--pad)}
-.device,.watch{display:none}
+.device{display:none}
 .beats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:64px 40px;max-width:1320px;margin:auto}
 .beats time{display:block;font-family:var(--serif);font-size:1.5rem;margin-bottom:8px}
 .beats p{margin:14px auto 28px;max-width:34ch}.beats .phone{max-width:270px;margin-inline:auto}
@@ -179,17 +179,12 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .spin{display:none}.motion .spin{display:inline}
 .motion .hero .stage,.motion .evening .stage{touch-action:pan-y}
 @media(hover:hover){.motion .hero .stage{cursor:grab}.motion .hero .stage.held,.motion .evening .stage.held{cursor:grabbing}}
-.motion .supper{position:absolute;inset:0;margin:0;max-width:none;opacity:0;visibility:hidden}.motion .supper{background:#0B0504}.motion .cloth{position:absolute;inset:var(--bar) 0 calc(var(--rail)*.72);aspect-ratio:auto;border-radius:0}
+.motion .supper{position:absolute;inset:0;margin:0;max-width:none;opacity:0;visibility:hidden}.motion .supper{background:#0B0504}.motion .supper::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--rail) + 36px);background:linear-gradient(transparent,rgba(11,5,4,.62) 45%,#0B0504 64%);pointer-events:none}.motion .cloth{position:absolute;inset:var(--bar) 0 calc(var(--rail)*.44);aspect-ratio:auto;border-radius:0}
 .motion .say2{position:absolute;padding:0;inset:var(--bar) auto var(--rail) max(var(--pad),calc(50vw - 660px));width:min(34vw,500px);display:flex;flex-direction:column;justify-content:center;text-align:left;text-shadow:0 2px 24px rgba(0,0,0,.75)}
 .motion .say2 h2{font-size:clamp(2.6rem,5.4vw,5.4rem)}.motion .say2 p{margin-top:20px;font-size:clamp(1.0625rem,1.45vw,1.3rem)}
 .motion .evening{background:var(--ink);height:880svh;margin-top:-100svh;z-index:1;visibility:hidden}.motion .evening.on{visibility:visible}
 .motion .evening .stage{position:sticky;top:0;height:100svh;padding:0;overflow:clip;perspective:1500px}
-.motion .watch{display:block;position:absolute;z-index:0;--d:min(25vw,40svh,350px);width:var(--d);left:calc(50% - var(--d)/2);top:calc(50% + var(--bar)/2 - var(--rail)/2 - var(--d)*.5);will-change:transform}
-.face{position:relative;aspect-ratio:1;border-radius:50%;background:url(/the-red-spoon-site/assets/table/dial.webp) center/100%;box-shadow:0 calc(var(--d)*.09) calc(var(--d)*.17) calc(var(--d)*-.02) rgba(0,0,0,.62),0 calc(var(--d)*.02) calc(var(--d)*.05) rgba(0,0,0,.45)}
-.face i{position:absolute;inset:0;background:center/100%}.face .hh{background-image:url(/the-red-spoon-site/assets/table/hour.webp)}.face .mm{background-image:url(/the-red-spoon-site/assets/table/minute.webp)}.face .hs,.face .ms{translate:.8% 1.5%}.face .hs{background-image:url(/the-red-spoon-site/assets/table/hour-shadow.webp)}.face .ms{background-image:url(/the-red-spoon-site/assets/table/minute-shadow.webp);translate:1.1% 2%}
-.face::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;opacity:var(--n,0);background:linear-gradient(100deg,#8A5A2C,#D09A58);mix-blend-mode:multiply}.face{isolation:isolate}
-.face::after{content:"";position:absolute;inset:6%;border-radius:50%;background:linear-gradient(128deg,rgba(255,255,255,.38),rgba(255,255,255,.07) 32%,transparent 33%,transparent 72%,rgba(255,255,255,.06)),radial-gradient(circle at 36% 26%,transparent 30%,rgba(24,14,30,.30))}
-.face .tail{border-radius:50%;inset:9.5%;background:conic-gradient(transparent calc(360deg - var(--s,0deg)),rgba(179,9,32,.10) calc(360deg - var(--s,0deg)),rgba(179,9,32,.62));will-change:transform}
+
 .motion .device{display:block;position:absolute;z-index:1;left:50%;top:calc(50% + var(--bar)/2 - var(--rail)/2 + 4px);height:min(100svh - var(--bar) - var(--rail) - 40px,820px);aspect-ratio:413/820;transform:translate(-50%,-50%)}
 .motion .tilt,.motion .lean{height:100%;transform-style:preserve-3d}
 .motion .device .phone{height:100%;border-color:#040404;box-shadow:inset 0 0 0 1px #1d1c1b,0 0 0 1px #171615,0 0 0 3px #6d6863,0 0 0 4px #A8A29B,0 0 0 4.6px #3A3734}
@@ -205,24 +200,19 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .motion .beats h2{font-size:clamp(2.2rem,4.7vw,4.6rem);hyphens:manual}.motion .beats p{margin:20px 0 0;font-size:clamp(1.0625rem,1.45vw,1.3rem)}
 .motion .beats .phone,.motion .beats time{display:none}
 .motion .device{cursor:pointer;pointer-events:none}.motion .evening .tilt{pointer-events:auto}
-/* The evening as a ruler: every graduation is a real stretch of time, and the enamel plate carries the hour along it */
-.motion .times{display:block;position:absolute;z-index:3;inset:auto max(var(--pad),72px) 14px;height:110px}
-.times::before{content:"";position:absolute;inset:-12px -100vw -14px;background:linear-gradient(transparent,rgba(9,7,11,.66) 40%,rgba(9,7,11,.92) 60%);pointer-events:none}
-.rule{position:absolute;inset:56px 0 auto;height:18px;border-top:2px solid rgba(255,255,255,.34)}
-.rule>i{position:absolute;inset:-3px 0 auto;height:4px;border-radius:2px;background:#E3203B;box-shadow:0 0 14px 1px rgba(255,40,66,.75);transform:scaleX(0);transform-origin:0 0;will-change:transform}
-.rule svg{position:absolute;inset:0;width:100%;height:100%;stroke:#fff;opacity:.34}.rule .lit{position:absolute;inset:0;overflow:hidden;transform:translateX(-100%);will-change:transform}.lit div{position:absolute;inset:0;transform:translateX(100%);will-change:transform}.rule .lit svg{stroke:#FF5A6E;opacity:1}.rule path{vector-effect:non-scaling-stroke;fill:none}
-.times button{position:absolute;top:0;height:100%;min-width:96px;transform:translateX(-50%);padding:0;background:none;border:0;color:#fff;cursor:pointer;text-align:center;white-space:nowrap}
-.times time{position:absolute;inset:16px 0 auto;font:1.25rem/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;opacity:.72;transition:opacity .2s}
-.times span{position:absolute;left:50%;top:84px;transform:translateX(-50%);font-size:1rem;line-height:1.3;opacity:.66;transform-origin:50% 0;transition:opacity .25s,transform .45s var(--spring)}
-.times button i{position:absolute;left:50%;top:57px;width:14px;height:14px;margin:-7px;border-radius:50%;background:#17131A;box-shadow:0 0 0 2px #B9B2AE}
-.times .past i{background:#E3203B;box-shadow:0 0 0 2px #fff}.times .past span{opacity:.85}
-.times [aria-current=true] span{opacity:1;font-weight:700;transform:translateX(-50%) scale(1.15)}
-.times [aria-current=true].past i::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #FF5A6E;opacity:0;animation:strike .9s ease-out}
-@keyframes strike{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(4.4)}}
-.times button:hover :is(time,span){opacity:1}.times button:focus-visible{outline-color:#fff}
+/* The evening as one thin line: the hour travels along it, five marks can be clicked */
+.motion .times{display:block;position:absolute;z-index:3;inset:auto max(var(--pad),72px) 16px;height:84px}
+.times::before{content:"";position:absolute;inset:-30px -100vw -16px;background:linear-gradient(transparent,rgba(9,7,11,.72));pointer-events:none}
+.rule{position:absolute;inset:44px 0 auto;height:1px;background:rgba(255,255,255,.32)}
+.rule i{position:absolute;inset:-.5px 0 auto;height:2px;background:#E3203B;transform:scaleX(0);transform-origin:0 0;will-change:transform}
+.times button{position:absolute;top:14px;bottom:0;min-width:96px;transform:translateX(-50%);padding:0;background:none;border:0;color:#fff;cursor:pointer;white-space:nowrap}
+.times time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.times button i{position:absolute;left:50%;top:30.5px;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#A39C98;transition:background-color .2s}.times .past i{background:#E3203B}
+.times span{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:.9375rem;line-height:1.3;color:#C9C3BF;transition:color .25s}
+.times :is([aria-current=true],button:hover) span{color:#fff}.times button:focus-visible{outline-color:#fff}
 .plate{position:absolute;inset:0;pointer-events:none;will-change:transform}
-.plate .clock{display:block;position:absolute;left:0;top:-2px;transform:translateX(-50%);padding:9px 14px 8px;border-radius:9px;background:linear-gradient(160deg,#fff,#EFEAE2);color:var(--ink);font:400 1.75rem/1 var(--serif);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;box-shadow:0 0 0 2.5px #C6A468,0 0 0 3.5px #6E5426,0 10px 22px rgba(0,0,0,.55)}
-.plate::after{content:"";position:absolute;left:-1.5px;top:45px;width:3px;height:14px;background:#E3203B}
+.plate .clock{display:block;position:absolute;left:0;top:4px;transform:translateX(-50%);font:400 1.6rem/1 var(--serif);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 10px rgba(9,7,11,.8)}
+.plate::after{content:"";position:absolute;left:0;top:44.5px;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:#E3203B}
 .motion .crave{min-height:100svh;display:flex;flex-direction:column}
 .motion .crave .area{position:relative;flex:1;display:grid;place-items:center;margin-top:24px}
 .motion .crave ul{position:absolute;inset:0;display:block;margin:0;pointer-events:none}.motion .crave li{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);pointer-events:auto}
@@ -234,7 +224,7 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 .motion .tour .screen{flex:1;min-height:0;max-width:none;aspect-ratio:1280/800}.motion .tour .acts{margin-top:2.2svh}.motion .tour .fine{margin-top:1.6svh}
 
 @media(max-width:860px){
- :root{--bar:56px;--rail:84px}
+ :root{--bar:56px;--rail:70px}
  .top .logo svg{width:148px}.top nav{display:none}
  .sub{display:flex;justify-content:center;gap:28px;height:48px;position:relative;z-index:2;margin-bottom:-48px}
  .sub{color:#fff}.sub a[aria-current]{color:#fff}
@@ -242,14 +232,11 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
  .hero .shade{background:linear-gradient(rgba(23,19,16,.94) 30%,rgba(23,19,16,.55) 52%,rgba(23,19,16,0) 66%)}
  .txt{max-width:none}.hero h1{font-size:clamp(2.7rem,13.4vw,5.4rem)}.hero .lead{margin-top:12px;font-size:1.0625rem}.hours{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1*var(--pad)) 0;padding-inline:var(--pad)}.hours button{flex:none}.count{margin-top:10px;font-size:.9375rem}.hero .acts{margin-top:14px}.hero .soon{display:none}.hero .note{left:var(--pad);bottom:10px}
  .faq .wrap,.start ol{grid-template-columns:1fr}.last h2{font-size:clamp(4rem,21vw,9rem)}
- .motion .watch{--d:min(27vw,15.5svh);top:calc(var(--bar) + 1.4svh)}
  .motion .say2{inset:calc(var(--bar) + 4svh) var(--pad) auto;width:auto;text-align:center}.motion .say2 h2{font-size:clamp(2rem,10vw,3.4rem)}.motion .say2 p{margin-top:10px;font-size:1rem}
- .motion .device{top:auto;bottom:-15svh;height:min(68svh,175vw);transform:translate(-50%,0)}
- .motion .beats li,.motion .beats li:nth-child(even){left:var(--pad);right:var(--pad);width:auto;justify-content:flex-start;text-align:center;top:min(31vw,18.5svh);padding-top:1.4svh}
+ .motion .device{top:auto;bottom:-15svh;height:min(77svh,175vw);transform:translate(-50%,0)}
+ .motion .beats li,.motion .beats li:nth-child(even){left:var(--pad);right:var(--pad);width:auto;justify-content:flex-start;text-align:center;top:4svh}
  .motion .beats h2{font-size:clamp(1.9rem,8.6vw,3.2rem)}.motion .beats p{margin:10px auto 0;font-size:1rem;line-height:1.4}
-  .motion .times{inset:auto 38px 12px;height:66px}.times::before{inset:-40px -100vw -12px;background:linear-gradient(transparent,rgba(9,7,11,.88) 42%,rgba(9,7,11,.96))}
- .times button{min-width:56px}.times time{font-size:.9375rem;inset:12px 0 auto}.times span{opacity:0!important}.rule{inset:44px 0 auto;height:13px}.times button i{top:45px;width:12px;height:12px;margin:-6px}
- .plate .clock{font-size:1.2rem;padding:7px 8px 6px;top:1px;border-radius:7px}.plate::after{top:36px;height:10px}
+  .motion .times{inset:auto 40px 10px;height:62px}.times::before{inset:-40px -100vw -10px;background:linear-gradient(transparent,rgba(9,7,11,.96) 48%)}.times button{min-width:48px}.times span{opacity:0}.plate .clock{font-size:1.4rem;top:8px}
  .motion .crave .area{min-height:500px}.motion .crave li{left:var(--mx);top:var(--my)}.crave .fine{margin-top:84px}
  .tb{height:104px;border-radius:22px}.tb:nth-child(-n+4){grid-column:span 6}.tb:nth-child(n+5){grid-column:span 12}.wait{gap:8px}
  .motion .tour .screen{flex:none;width:100%}.motion .tour .stage{justify-content:center}
@@ -276,4 +263,4 @@ footer .c{color:var(--muted);font-size:.9375rem;margin-top:22px}
 @media(max-width:860px){.spread{--u:min(39vw,250px);height:calc(var(--u)*1.42);margin-inline:calc(-.6*var(--pad))}.pile{bottom:calc(var(--u)*.62)}.slice{right:auto;left:0}.spritz{left:auto;right:calc(var(--u)*.62)}.card{left:auto;right:calc(var(--u)*-.04);width:calc(var(--u)*.66)}}
 @media(prefers-reduced-motion:reduce){.treat{transform:none;transition:opacity .15s}}
 /* These pictures wait until the opening has loaded */
-.motion:not(.warm) :is(.face,.face i,.crave,.nap,.treat,.tour:not(.white) .stage){background-image:none!important}
+.motion:not(.warm) :is(.crave,.nap,.treat,.tour:not(.white) .stage){background-image:none!important}
