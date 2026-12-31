@@ -44,7 +44,7 @@
   // 2. One evening on one phone. The clock is the scrollbar.
   if (eve) {
     const beats = $$('.beats li', eve), shots = $$('.device .scr img', eve), clock = $('.clock', eve), os = $('.scr .os b', eve), rail = $('.times', eve);
-    const mins = beats.slice(0, 3).map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { k: 0 }, stops = [0, 1, 2, 5.1], moments = [0, 1, 2, 3.1, 5.1], meal = skies.supper;
+    const mins = beats.slice(0, 3).map(b => { const [h, m] = b.dataset.t.split(':'); return h * 60 + +m; }), now = { k: 0 }, stops = [0, 1, 2, 5.1], moments = [0, 1, 2, 3.1, 5.1];
     const show = night.moved = () => { const list = [...mins, night.slot, night.slot + 135], i = Math.min(3, Math.floor(now.k)), m = Math.round(list[i] + (list[i + 1] - list[i]) * (now.k - i)); clock.textContent = os.textContent = `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
     gsap.set(shots.slice(1), { yPercent: 101 }); gsap.set(beats.slice(1), { opacity: 0, y: 60 });
     const tl = scrub(eve);
@@ -59,10 +59,17 @@
     });
     tl.to(now, { k: 3, duration: 0.55, onUpdate: show }, 2.5); // to the table, at the booked time
     show();
-    // Dinner: the phone goes back in the pocket, the table fills the screen, and the plates empty as the clock runs.
-    tl.to('.evening .tilt', { y: () => innerHeight * 1.05, duration: 0.4, ease: 'power2.in' }, 2.4).to('.supper', { autoAlpha: 1, duration: 0.3 }, 2.5).to('.evening .cred', { autoAlpha: 0, duration: 0.2 }, 2.45).to('.evening .cred', { autoAlpha: 1, duration: 0.2 }, 4.75)
-      .fromTo('.say2:not(.late)', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 2.7).to('.say2:not(.late)', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 3.46).fromTo('.late', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 3.64).fromTo(meal || {}, { eat: 0 }, { eat: 1, duration: 2.05 }, 2.55)
-      .to('.late', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 4.42).to('.supper', { autoAlpha: 0, duration: 0.25 }, 4.6).to('.evening .tilt', { y: 0, duration: 0.45, ease: 'power2.out' }, 4.6);
+    // Dinner: the photo in the phone grows until you are standing in the restaurant you booked, then goes back where it came from.
+    const room = window.room = { k: 0, p: 0, px: 0, py: 0, x: 0, y: 0 }, cloth = $('.cloth'), pic = $('img', cloth), sup = $('.supper'), dev = $('.device', eve); let box = null;
+    const frame = () => { const d = dev.getBoundingClientRect(), s = $('.stage', eve).getBoundingClientRect(), e = 10; box = { x: d.left - s.left + e, y: d.top - s.top + e + (d.height - 2 * e) * 0.081, w: d.width - 2 * e, h: (d.height - 2 * e) * 0.58, W: s.width, H: s.height }; enter(); };
+    const enter = () => { if (!box) return; const k = room.k, q = 1 - k, { W, H } = box, x = box.x * q, y = box.y * q, w = box.w * q + W * k, h = box.h * q + H * k, r = 30 * q + 120 * Math.sin(Math.PI * k) * q; // rounder on its way, like a drop
+      const s = Math.max(w / 1600, h / 1000) * (1 + k * (0.05 + 0.09 * room.p)); cloth.style.clipPath = `inset(${y.toFixed(1)}px ${(W - x - w).toFixed(1)}px ${(H - y - h).toFixed(1)}px ${x.toFixed(1)}px round ${r.toFixed(1)}px)`;
+      pic.style.transform = `translate(${(x + w / 2 - 800 * s + room.x * W * 0.016 * k).toFixed(1)}px,${(y + h / 2 - 500 * s + room.y * H * 0.014 * k).toFixed(1)}px) scale(${s.toFixed(4)})`; sup.style.setProperty('--k', k.toFixed(3)); };
+    frame(); ScrollTrigger.addEventListener('refresh', frame); addEventListener('resize', frame);
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const gx = gsap.quickTo(room, 'x', { duration: 1.1, ease: 'power3', onUpdate: () => room.k && enter() }), gy = gsap.quickTo(room, 'y', { duration: 1.1, ease: 'power3' }); addEventListener('pointermove', e => { gx((0.5 - e.clientX / innerWidth) * 2); gy((0.5 - e.clientY / innerHeight) * 2); }, { passive: true }); }
+    tl.to('.supper', { autoAlpha: 1, duration: 0.05 }, 2.4).to(room, { k: 1, duration: 0.55, ease: 'power2.inOut', onUpdate: enter }, 2.42).to('.evening .cred', { autoAlpha: 0, duration: 0.2 }, 2.45).to('.evening .cred', { autoAlpha: 1, duration: 0.2 }, 4.75).to(room, { p: 1, duration: 1.6, onUpdate: enter }, 2.75)
+      .fromTo('.say2:not(.late)', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 2.8).to('.say2:not(.late)', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 3.46).fromTo('.late', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' }, 3.64)
+      .to('.late', { opacity: 0, y: -60, duration: 0.2, ease: 'power1.in' }, 4.12).to(room, { k: 0, duration: 0.42, ease: 'power2.inOut', onUpdate: enter }, 4.2).to('.supper', { autoAlpha: 0, duration: 0.05 }, 4.6);
     tl.to({}, { duration: 0.6 });
     const all = tl.duration();
     tl.fromTo('.evening .tilt', { rotationY: -16, rotationX: 5 }, { rotationY: 14, rotationX: -3, duration: all }, 0);
@@ -74,7 +81,7 @@
     const times = $$('.times button', eve), jump = i => gsap.to(window, { duration: 1.1, ease: 'power2.inOut', scrollTo: { y: eve.getBoundingClientRect().top + scrollY + (eve.offsetHeight - innerHeight) * moments[i] / tl.duration(), autoKill: true } });
     const at = () => { const t = tl.time(); return t < 0.5 ? 0 : t < 1.5 ? 1 : t < 2.55 ? 2 : t < 4.55 ? 3 : 4; };
     const mark = () => { const p = Math.min(1, tl.time() / 5.1); const k = at(), q = moments.filter(m => p >= m / 5.1 - 0.004).length; plate.style.transform = `translateX(${(p * 100).toFixed(3)}%)`; run.style.transform = `scaleX(${p.toFixed(4)})`; clock.style.transform = `translateX(${(Math.max(half, Math.min(W - half, p * W)) - p * W - half).toFixed(1)}px)`; // only moves what is already drawn; at both ends the hour stays inside the page
-      if (k !== was[0] || q !== was[1]) { was = [k, q]; times.forEach((b, i) => { b.setAttribute('aria-current', i === k); b.classList.toggle('past', i < q); }); } if (!meal) return; const o = +gsap.getProperty('.supper', 'opacity'); if (tl.time() > 0.02) meal.load(); meal.show(o > 0.001); skies.hero.rest = o > 0.999; }; // the city rests while the table covers it
+      if (k !== was[0] || q !== was[1]) { was = [k, q]; times.forEach((b, i) => { b.setAttribute('aria-current', i === k); b.classList.toggle('past', i < q); }); } if (skies.hero) skies.hero.rest = room.k > 0.999; }; // the city rests while the room covers it
     tl.eventCallback('onUpdate', mark); mark(); times.forEach((b, i) => b.addEventListener('click', () => jump(i)));
     $('.device', eve).addEventListener('click', () => { gsap.fromTo('.evening .lean', { scale: 0.965 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1,.5)' }); jump(Math.min(times.length - 1, at() + 1)); });
     // Every phone leans towards the pointer, the opening's and the evening's alike.
@@ -155,11 +162,8 @@
       onDraw: a => { if (a.host !== h) return; const s = $('.pins [aria-pressed=true] span'), top = (s ? s.offsetHeight : 0) + 116; /* no room above the light: the card hangs below it */ pins.forEach((b, i) => { const [x, y] = a.at(a.places[i]); b.style.transform = `translate(${x}px,${y}px)`; const l = x > innerWidth - 190, n = l ? Math.min(0, Math.round(innerWidth - 32 - x)) : 0; b.classList.toggle('left', l); if (b.n !== n) b.style.setProperty('--n', `${b.n = n}px`); // the card never leaves the window
          b.classList.toggle('right', x < 190); const under = innerWidth > 600 && y < top + (b.under ? 24 : 0); if (b.under !== under) b.classList.toggle('under', b.under = under); }); } });
     window.city = c;
-    const out = { city: c, hero: h && c, last: l && c }, cloth = $('.cloth'); if (l && h) { c.watch(l); c.watch(v); }
-    if (h && !calm) hold(c, [$('.hero .stage'), $('.evening .stage')]); // the dinner needs a few seconds to prepare, so it starts once the city stands
-    if (h && !calm) { const early = setInterval(() => { if (!c.ready) return; clearInterval(early); setTimeout(() => out.supper?.load(), 800); }, 300); }
-    if (cloth && window.Supper) { const m = window.supper = out.supper = Supper(cloth, { calm, base: base.replace(/[^/]*$/, '') }); if (calm) new IntersectionObserver((es, o) => es.some(e => e.isIntersecting) && (o.disconnect(), m.load()), { rootMargin: '60%' }).observe(cloth);
-      else for (const n of ['pointermove', 'pointerdown', 'touchmove']) addEventListener(n, e => { const q = e.touches ? e.touches[0] : e; m.px = (0.5 - q.clientX / innerWidth) * 2; m.py = (0.5 - q.clientY / innerHeight) * 2; }, { passive: true }); }
+    const out = { city: c, hero: h && c, last: l && c }; if (l && h) { c.watch(l); c.watch(v); }
+    if (h && !calm) hold(c, [$('.hero .stage'), $('.evening .stage')]);
     if (h) {
       let chosen = false; // once a light is clicked, passing over another one no longer changes the choice
       const hours = $$('.hours button'), count = $('.count'), min = t => t.slice(0, 2) * 60 + +t.slice(3);
@@ -179,7 +183,7 @@
     $$('[data-c]').forEach(x => { if (x.textContent !== says[x.dataset.c]) x.textContent = says[x.dataset.c]; }); $$('[data-pick]').forEach(x => { x.dataset.book = b.dataset.id; x.dataset.slot = slot; x.href = b.dataset.u; }); night.slot = m; night.moved();
     if (follow.key === key) return; follow.key = key; clearTimeout(follow.t);
     // Three pictures per choice, fetched when the visitor settles on one and shown together once both are ready.
-    follow.t = setTimeout(() => { const all = $$('img[data-k]'), src = i => i.getAttribute('src').replace(/[^/]*?-\d{4}-/, `${key}-`); const need = [...new Set(all.map(src))].map(s => { const i = new Image(); i.src = s; return i.decode(); });
+    follow.t = setTimeout(() => { const room = $('[data-room]'), big = room.getAttribute('src').replace(/\d+-l/, `${b.dataset.id}-l`); if (room.getAttribute('src') !== big) room.src = big; const all = $$('img[data-k]'), src = i => i.getAttribute('src').replace(/[^/]*?-\d{4}-/, `${key}-`); const need = [...new Set(all.map(src))].map(s => { const i = new Image(); i.src = s; return i.decode(); });
       Promise.all(need).then(() => { if (follow.key === key) all.forEach(i => { const s = src(i); if (i.getAttribute('src') !== s) i.src = s; }); }, () => { follow.key = ''; }); }, 180);
   }
 
